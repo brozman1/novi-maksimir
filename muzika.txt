@@ -1,0 +1,17 @@
+# Masters Noćni Klub — Playlist
+# ─────────────────────────────────────────────
+# Zalijepi YouTube linkove ispod ove linije,
+# jedan link po retku. Redci koji počinju s #
+# su komentari i ignoriraju se.
+#
+# Podržani formati:
+#   https://www.youtube.com/watch?v=VIDEO_ID
+#   https://youtu.be/VIDEO_ID
+#
+# Dodaj vlastite linkove ispod:
+# ─────────────────────────────────────────────
+
+# Elektronska / bar glazba (placeholder — zamijeniti tvojim linkovima):
+https://www.youtube.com/watch?v=dQw4w9WgXcQ
+https://www.youtube.com/watch?v=9bZkp7q19f0
+https://www.youtube.com/watch?v=kJQP7kiw5Fk
