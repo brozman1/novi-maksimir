@@ -16479,20 +16479,19 @@ window.G7S = G7S;
 /* ===== Masters (G7MA): teniski stadion s noćnim klubom na tribinama =====
  *  Mjesto: Ravnice, zgrada u obliku slova C sjeveroistočno od velikog bloka
  *  (3D model grada, blok 13281). Po fotografijama to nisu stambene zgrade nego
- *  tribine oko terena; dvorište je teren, a južni krak je klupska kuća s
- *  barom "Masters" na katu (model je zrcaljen, vidi MIRROR). Istočno ostaje zasebna zgrada (kao na ZG3D slici).
+ *  tribine oko terena; dvorište je teren, a sjeverni krak je klupska kuća s
+ *  barom "Masters" na katu. Istočno ostaje zasebna zgrada (kao na ZG3D slici).
  *
  *  Što je napravljeno (sve je stvarna 3D geometrija na tom mjestu):
  *   - zemljani teren s linijama, mrežom i sudačkom stolicom
  *   - plave tribine s plavim sjedalima na zapadu, jugu i istoku, iza njih
  *     zgrade sa zelenim četverostrešnim krovom, nadstrešnice nad tribinama
  *   - ulaz na teren s istoka (prolaz između kuće i istočne tribine)
- *   - južna kuća: plavi zid s vratima prema terenu, natpis MASTERS
- *   - ulaz izvana na istočnom zabatu kuće, jugoistočni ugao uz prolaz na
- *     teren (iza plug-a), kao na fotografijama: bež toranj od cigle sa staklenim
- *     vratima, plave čelične stepenice u dva kraka (prvi krak uz zid do
- *     podesta kod tornja, pa okret i drugi krak gore do natkrivenog podesta),
- *     vrata u bar i murali (dvorac s natpisom MASTERS) na plavom zidu
+ *   - sjeverna kuća: plavi zid s vratima prema terenu, natpis MASTERS,
+ *     stepenice uz zid na istočnom kraju (jugoistočni ugao kuće, uz prolaz s
+ *     istoka, iza plug-a) u dva kraka kao na fotografijama: prvi krak uz zid
+ *     prema tornju od bež cigle na uglu, podest, drugi krak natrag do vrha,
+ *     pa desno na terasu
  *   - terasa s narančastim i plavim stolicama, grijalicama i staklenom ogradom
  *   - bar iza staklene stijene s crnim okvirima i tri klizna vrata (sama se
  *     otvaraju): drveni pod, šank obložen ciglom, police s bocama, pipe,
@@ -16515,11 +16514,6 @@ var G7MA = (function () {
   // Lokalni koordinatni sustav: ishodište u sredini terena, +x prema istoku
   // (uz sjeverni krak), +z prema jugu (uz zapadni krak). rot = kut zgrade.
   const PLACE = { x: -4.484, z: 363.206, rot: 0.29099 };
-  // Model se crta u okviru u kojem je klupska kuća "sjeverno" (z < 0), a onda
-  // se zrcali po z (MIRROR = -1): u svijetu je kuća s barom na JUŽNOJ strani
-  // terena, a ulaz sa stepenicama na jugoistočnom uglu (iza plug-a). Komentari
-  // ispod (sjever/jug) govore o okviru modela prije zrcaljenja.
-  const MIRROR = -1;
 
   // teren (dvorište zgrade)
   const CW = 13.0, CL = 20.55;
@@ -16541,31 +16535,28 @@ var G7MA = (function () {
   const ZG = ZN - TD; // staklena stijena
   const ZBK = ZG - 10.0; // stražnji zid bara
   const BX0 = XS, BX1 = EX; // bar i terasa po x
-  // vanjske stepenice na istočnom zabatu kuće (x > EX), dva kraka uz zid:
-  // vanjski krak (SXM..SX1) od tla na sjeveru (F1B) gore prema jugu do podesta
-  // kod tornja (LAND0..TW0), unutarnji krak (SX0..SXM) s podesta natrag na
-  // sjever do gornjeg podesta (TOP1..F2T) i vrata u bar (DZ0..DZ1)
-  const SX0 = EX + 0.1, SXM = EX + 1.35, SX1 = EX + 2.6;
-  const TW0 = -24.6, TW1 = ZN - 0.25, TWX = EX + 1.8; // toranj od cigle
-  const LAND0 = -26.1; // podest (između kraka)
-  const F1B = -31.5; // dno prvog kraka
-  const F2T = -30.8; // vrh drugog kraka
-  const TOP1 = -33.55; // kraj gornjeg podesta (zid s muralom)
-  const DZ0 = -33.4, DZ1 = -31.7; // vrata u bar na zabatu
+  // stepenice uz prednji zid kuće na istočnom kraju (u prolazu s istoka), dva
+  // kraka: vanjski (ST_ZM..ST_Z1) od dna ST_XB raste prema istoku do podesta
+  // ST_XM..EX uz toranj na uglu, unutarnji (ST_Z0..ST_ZM) s podesta natrag na
+  // zapad do vrha ST_XL..ST_XT, odakle se skreće desno (sjever) na terasu
+  const ST_W = 2.2, ST_LW = 1.1;
+  const ST_Z0 = ZN, ST_ZM = ZN + ST_LW, ST_Z1 = ZN + ST_W;
+  const ST_XM = EX - 1.3; // podest
+  const ST_XT = EX - 5.1, ST_XB = ST_XT, ST_XL = EX - 6.3; // vrh drugog kraka, dno prvog, kraj vrha
+  const TW0 = ZN - 3.9, TW1 = ZN - 0.25, TWX = EX + 1.8; // toranj od cigle na uglu (vani, uz zabat)
 
   const S = {
     built: false, y0: 0, group: null, cos: 1, sin: 0, gapBase: 0,
     col: [], doors: [], inBar: false, onTerr: false,
-    t: 0, cleaned: 0, cleanStep: 0, hint: false, music: false, hidden: 0, stBase: 0,
+    t: 0, cleaned: 0, stBase: 0, twBase: 0, cleanStep: 0, hint: false, music: false, hidden: 0,
   };
 
   // ---------- koordinate ----------
   function toLocal(x, zz) {
     const dx = x - PLACE.x, dz = zz - PLACE.z;
-    return [dx * S.cos - dz * S.sin, MIRROR * (dx * S.sin + dz * S.cos)];
+    return [dx * S.cos - dz * S.sin, dx * S.sin + dz * S.cos];
   }
   function toWorld(lx, lz) {
-    lz *= MIRROR;
     return [PLACE.x + lx * S.cos + lz * S.sin, PLACE.z - lx * S.sin + lz * S.cos];
   }
   const inside = (lx, lz, m) => lx > WX - m && lx < EX + m && lz > ZBO - m && lz < ZSO + m;
@@ -16577,16 +16568,14 @@ var G7MA = (function () {
     const cand = [];
     // kat kuće: terasa i bar
     if (lx > BX0 && lx < BX1 && lz > ZBK && lz < ZN) cand.push(FL);
-    // vanjske stepenice na zabatu
-    if (lx > EX - 0.4 && lx <= SX1 + 0.05 && lz >= TOP1 && lz <= TW0 + 0.05) {
+    // stepenice i podest
+    if (lz >= ST_Z0 && lz <= ST_Z1 + 0.05 && lx >= ST_XL && lx <= EX) {
       const b0 = S.stBase, mid = (b0 + FL) / 2;
-      if (lx > EX) cand.push(b0 + 0.02); // betonska podloga ispod stepenica
-      if (lz >= LAND0 && lx >= SX0 - 0.05) cand.push(mid); // podest kod tornja
-      else if (lx >= SXM) {
-        if (lz >= F1B) cand.push(b0 + ((mid - b0) * (lz - F1B)) / (LAND0 - F1B)); // prvi krak
-      } else if (lz >= F2T) {
-        if (lx >= SX0 - 0.05) cand.push(mid + ((FL - mid) * (LAND0 - lz)) / (LAND0 - F2T)); // drugi krak
-      } else cand.push(FL); // gornji podest i prag vrata
+      if (lx >= ST_XM) cand.push(mid); // podest uz toranj
+      else if (lz >= ST_ZM) {
+        if (lx >= ST_XB) cand.push(b0 + ((mid - b0) * (lx - ST_XB)) / (ST_XM - ST_XB)); // prvi krak
+      } else if (lx >= ST_XT) cand.push(mid + ((FL - mid) * (ST_XM - lx)) / (ST_XM - ST_XT)); // drugi krak
+      else cand.push(FL); // vrh, prema terasi
     }
     // tribine
     const row = (d) => WALL_H + Math.min(ROWS, Math.floor(d / ROW_D) + 1) * ROW_H;
@@ -16640,10 +16629,6 @@ var G7MA = (function () {
   // ---------- teksture ----------
   const rng = un(4711);
   const T = {};
-  const unmirror = (t) => {
-    if (t && MIRROR < 0) (t.repeat.x = -1), (t.offset.x = 1);
-    return t;
-  };
   const tex = (name, w, h, draw, o) => T[name] || (T[name] = Ne(w, h, draw, o));
   const noise = (c, w, h, col, a, sz) => Qe(c, w, h, col, a, rng, sz || 2);
   function clayTex() {
@@ -16798,6 +16783,18 @@ var G7MA = (function () {
     }
     c.stroke();
   }, { repeat: false });
+  // bež fasadna cigla tornja na uglu
+  const facadeTex = () => tex("facade", 256, 256, (c, w, h) => {
+    noise(c, w, h, "#b9ab8c", 0.06, 2);
+    const rows = 16, cols = 4, bh = h / rows, bw = w / cols;
+    for (let r = 0; r < rows; r++)
+      for (let k = -1; k < cols; k++) {
+        const x = k * bw + (r % 2 ? bw / 2 : 0);
+        const v = 0.9 + rng() * 0.18;
+        c.fillStyle = `rgb(${(222 * v) | 0},${(206 * v) | 0},${(160 * v) | 0})`;
+        c.fillRect(x + 2, r * bh + 2, bw - 4, bh - 3);
+      }
+  });
   const neonTex = () => tex("neon", 1024, 256, (c, w, h) => {
     c.fillStyle = "#000";
     c.fillRect(0, 0, w, h);
@@ -16829,63 +16826,6 @@ var G7MA = (function () {
     c.fillStyle = "#fff";
     c.font = "bold 30px Arial";
     c.fillText("LIVE  6:4  3:2", w * 0.06, h * 0.2);
-  }, { repeat: false });
-  // bež fasadna cigla tornja na ulazu
-  const facadeTex = () => tex("facade", 256, 256, (c, w, h) => {
-    noise(c, w, h, "#b9ab8c", 0.06, 2);
-    const rows = 16, cols = 4, bh = h / rows, bw = w / cols;
-    for (let r = 0; r < rows; r++)
-      for (let k = -1; k < cols; k++) {
-        const x = k * bw + (r % 2 ? bw / 2 : 0);
-        const v = 0.9 + rng() * 0.18;
-        c.fillStyle = `rgb(${(222 * v) | 0},${(206 * v) | 0},${(160 * v) | 0})`;
-        c.fillRect(x + 2, r * bh + 2, bw - 4, bh - 3);
-      }
-  });
-  // mural na vrhu stepenica: dvorac od šarenih cigli s vratima i natpisom
-  const castleTex = () => tex("castle", 512, 640, (c, w, h) => {
-    c.fillStyle = "#1d3f9a";
-    c.fillRect(0, 0, w, h);
-    const pal = ["#e8d24a", "#d84a3a", "#3aa0e0", "#f2f2f2", "#5ab04a", "#e88a2a", "#8a4ab0"];
-    const bw = 44, bh = 22;
-    const brick = (x0, y0, x1, y1) => {
-      for (let y = y0, r = 0; y < y1; y += bh, r++)
-        for (let x = x0 - (r % 2 ? bw / 2 : 0); x < x1; x += bw) {
-          c.fillStyle = pal[(rng() * pal.length) | 0];
-          c.fillRect(Math.max(x0, x) + 2, y + 2, Math.min(bw, x1 - Math.max(x0, x)) - 4, bh - 4);
-        }
-    };
-    brick(30, 150, w - 30, h - 120); // zidine
-    for (const tx of [30, w - 150]) brick(tx, 60, tx + 120, 160); // kule
-    for (const tx of [30, 120, w - 150, w - 60]) {
-      c.fillStyle = "#1d3f9a";
-      c.fillRect(tx + 30, 60, 30, 36); // zupci
-    }
-    c.fillStyle = "#c8c0b0";
-    for (let k = 0; k < 9; k++) {
-      c.beginPath();
-      c.ellipse(60 + k * 50, h - 95, 26, 18, 0, 0, 7);
-      c.fill();
-    }
-    c.fillStyle = "#8a2a2a";
-    c.beginPath();
-    c.ellipse(w / 2, h - 110, 170, 40, 0, Math.PI, 0);
-    c.fill();
-    // vrata s lukom
-    c.fillStyle = "#e0a030";
-    c.fillRect(w / 2 - 78, 300, 156, h - 410);
-    c.beginPath();
-    c.arc(w / 2, 300, 78, Math.PI, 0);
-    c.fill();
-    c.fillStyle = "#1a3070";
-    c.fillRect(w / 2 - 60, 305, 120, h - 415);
-    c.beginPath();
-    c.arc(w / 2, 305, 60, Math.PI, 0);
-    c.fill();
-    c.fillStyle = "#ffffff";
-    c.font = "bold 40px Arial, sans-serif";
-    c.textAlign = "center";
-    c.fillText("MASTERS", w / 2, 285);
   }, { repeat: false });
   const bottlesTex = () => tex("bottles", 512, 256, (c, w, h) => {
     c.fillStyle = "#1a1512";
@@ -17023,9 +16963,8 @@ var G7MA = (function () {
       keg: std({ color: 0xc8ccd0, roughness: 0.3, metalness: 0.9 }),
       net: new Kt({ color: 0xf2f2f2, transparent: true, opacity: 0.55, roughness: 0.9, side: 2, depthWrite: false }),
       glass: new Kt({ color: 0x26323a, transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.2, depthWrite: false, side: 2 }),
-      banner: std({ map: bannerTex(), roughness: 0.7, side: 2 }),
       facade: std({ map: facadeTex(), roughness: 0.85 }),
-      castle: std({ map: castleTex(), roughness: 0.7 }),
+      banner: std({ map: bannerTex(), roughness: 0.7, side: 2 }),
       bottles: std({ map: bottlesTex(), emissiveMap: bottlesTex(), emissive: 0xffc890, emissiveIntensity: 0.5, roughness: 0.4 }),
       screen: std({ map: screenTex(), emissiveMap: screenTex(), emissive: 0xffffff, emissiveIntensity: 0.9, roughness: 0.3 }),
       neon: new Oi({ map: neonTex(), transparent: true, blending: 2, depthWrite: false }),
@@ -17178,7 +17117,8 @@ var G7MA = (function () {
       quad(gl, [x0, FL + 0.1, ZN], [x1, FL + 0.1, ZN], [x1, FL + 1.0, ZN], [x0, FL + 1.0, ZN], "fit");
       colRect(x0, ZN - 0.12, x1, ZN + 0.12, FL - 0.15, FL + 1.1);
     };
-    railSeg(BX0, BX1);
+    railSeg(BX0, ST_XL);
+    railSeg(ST_XT, BX1);
     rect(rend, BX0, ZG, BX0 + 0.3, ZN - 0.3, FL, FL + BAR_H);
     rect(rend, BX1 - 0.3, ZG, BX1, ZN - 0.3, FL, FL + BAR_H);
     colRect(BX0, ZG, BX0 + 0.3, ZN, FL - 0.5, FL + BAR_H);
@@ -17190,8 +17130,8 @@ var G7MA = (function () {
       for (const [dx, dz] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) post(blk, x + dx, zz + dz, 0.015, FL, FL + 0.42);
     };
     for (let x = BX0 + 2.2, k = 0; x < BX1 - 1.5; x += 2.8, k++) {
-      // prolaz do kliznih vrata ostaje slobodan
-      if ([-10, 0, 10].some((d) => Math.abs(x - d) < 1.8)) continue;
+      // prolaz sa stepenica i do kliznih vrata ostaje slobodan
+      if ((x > ST_XL - 1.4 && x < ST_XT + 1.4) || [-10, 0, 10].some((d) => Math.abs(x - d) < 1.8)) continue;
       const zz = ZN - 1.45;
       box(tab, x, zz, 0.35, 0.35, FL + 0.72, FL + 0.75);
       post(blk, x, zz, 0.03, FL, FL + 0.72);
@@ -17212,13 +17152,9 @@ var G7MA = (function () {
     rect(win, BX0, ZBK - 0.3, BX1, ZBK, FL, FL + BAR_H, "b");
     colRect(BX0, ZBK - 0.6, BX1, ZBK, FL - 0.5, FL + BAR_H + 1);
     rect(win, BX0, ZBK, BX0 + 0.3, ZG, FL, FL + BAR_H, "b");
-    // istočni zid bara s vratima prema vanjskim stepenicama
-    rect(win, BX1 - 0.3, ZBK, BX1, DZ0, FL, FL + BAR_H, "b");
-    rect(win, BX1 - 0.3, DZ1, BX1, ZG, FL, FL + BAR_H, "b");
-    rect(win, BX1 - 0.3, DZ0, BX1, DZ1, FL + 2.4, FL + BAR_H, "b");
+    rect(win, BX1 - 0.3, ZBK, BX1, ZG, FL, FL + BAR_H, "b");
     colRect(BX0 - 0.3, ZBK, BX0 + 0.3, ZG, FL - 0.5, FL + BAR_H + 1);
-    colRect(BX1 - 0.3, ZBK, BX1 + 0.3, DZ0, FL - 0.5, FL + BAR_H + 1);
-    colRect(BX1 - 0.3, DZ1, BX1 + 0.3, ZG, FL - 0.5, FL + BAR_H + 1);
+    colRect(BX1 - 0.3, ZBK, BX1 + 0.3, ZG, FL - 0.5, FL + BAR_H + 1);
     // dio kuće izvan bara (spremište, kuhinja): zatvoren volumen
     rect(rend, WX, ZBO, BX0, ZN - 0.3, FL - 0.05, FL + BAR_H + 0.25, "b");
     rect(rend, BX0, ZBO, BX1, ZBK - 0.3, FL - 0.05, FL + BAR_H + 0.25, "b");
@@ -17370,9 +17306,30 @@ var G7MA = (function () {
     box(chm, -8, (ZBO + ZN) / 2 - 2, 0.55, 0.55, EY + 4.2, EY + 4.35);
     for (let k = 0; k <= 6; k++) post(blk, BX0 + 0.2 + ((BX1 - BX0 - 0.4) * k) / 6, ZN + 0.25, 0.07, FL, EY);
 
-    // ---- ulaz izvana: istočni zabat kuće, ugao uz prolaz na teren ----
+    // ---- stepenice uz prednji zid kuće, istočni kraj, dva kraka (čelik, plava ograda) ----
+    const b0 = S.stBase, mid = (b0 + FL) / 2;
+    const flight = (xa, xb, za, zb, ya, yb) => {
+      // gazišta od xa (visina ya) do xb (yb), nosači s obje strane
+      const n = Math.max(4, Math.round(Math.abs(yb - ya) / 0.18));
+      const run = (xb - xa) / n;
+      for (let k = 0; k < n; k++) {
+        const y1 = ya + ((k + 1) * (yb - ya)) / n;
+        box(st, xa + (k + 0.5) * run, (za + zb) / 2, Math.abs(run) / 2 + 0.02, (zb - za) / 2, y1 - 0.05, y1);
+      }
+      for (const sz of [za + 0.05, zb - 0.05]) {
+        quad(st, [xa, ya - 0.25, sz], [xb, yb - 0.25, sz], [xb, yb, sz], [xa, ya, sz]);
+        quad(st, [xb, yb - 0.25, sz], [xa, ya - 0.25, sz], [xa, ya, sz], [xb, yb, sz]);
+      }
+    };
+    flight(ST_XB, ST_XM, ST_ZM, ST_Z1, b0, mid); // prvi krak: prema tornju
+    flight(ST_XM, ST_XT, ST_Z0, ST_ZM, mid, FL); // drugi krak: natrag prema zapadu
+    rect(bucket(m.deck, 1.5), ST_XM, ST_Z0, EX, ST_Z1, mid - 0.2, mid); // podest
+    rect(bucket(m.deck, 1.5), ST_XL, ST_Z0, ST_XT, ST_ZM, FL - 0.25, FL); // vrh
+    post(blk, ST_XM + 0.08, ST_Z1 - 0.08, 0.07, b0, mid);
+    post(blk, EX - 0.08, ST_Z1 - 0.08, 0.07, b0, mid);
+    post(blk, ST_XL + 0.08, ST_ZM - 0.08, 0.07, 0, FL);
+    post(blk, ST_XT, ST_ZM - 0.08, 0.07, 0, FL);
     const rb = bucket(m.railBlue, 1);
-    const rb0 = () => rb;
     const railLine = (x0, y0a, z0, x1, y1a, z1) => {
       quad(rb, [x0, y0a + 1.0, z0], [x1, y1a + 1.0, z1], [x1, y1a + 1.06, z1], [x0, y0a + 1.06, z0]);
       quad(rb, [x1, y1a + 1.0, z1], [x0, y0a + 1.0, z0], [x0, y0a + 1.06, z0], [x1, y1a + 1.06, z1]);
@@ -17382,78 +17339,38 @@ var G7MA = (function () {
         post(rb, x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, 0.025, y0a + (y1a - y0a) * t, y0a + (y1a - y0a) * t + 1.0);
       }
     };
-    const b0 = S.stBase, mid = (b0 + FL) / 2;
-    const EY2 = FL + BAR_H + 0.25;
-    // plavi zid zabata (izvana) s rupom za vrata, murali preko njega
-    const ex = EX + 0.012;
-    const wallE = (bk, z0, z1, y0, y1, fit) => quad(bk, [ex, y0, z1], [ex, y0, z0], [ex, y1, z0], [ex, y1, z1], fit ? "fit" : undefined);
-    wallE(blue, ZBO, DZ0, 0, EY2);
-    wallE(blue, DZ1, ZN, 0, EY2);
-    wallE(blue, DZ0, DZ1, 0, FL);
-    wallE(blue, DZ0, DZ1, FL + 2.4, EY2);
-    const mur = bucket(m.mural, 1);
-    const ex2 = EX + 0.024;
-    quad(mur, [ex2, 0.35, TW0 - 0.1], [ex2, 0.35, F1B + 0.4], [ex2, FL + 2.1, F1B + 0.4], [ex2, FL + 2.1, TW0 - 0.1], "fit");
-    quad(mur, [ex2, 0.3, TOP1 - 0.4], [ex2, 0.3, ZBO + 1.2], [ex2, 3.6, ZBO + 1.2], [ex2, 3.6, TOP1 - 0.4], "fit");
-    // podloga ispod stepenica
-    rect(conc, EX, TOP1 - 0.3, SX1 + 0.3, ZN, b0 - 3, b0 + 0.02, "b");
-    // bež toranj od cigle na uglu, plavi sokl, staklena vrata s lukom
-    const fac = bucket(m.facade, 1.2);
-    rect(fac, EX - 0.2, TW0, TWX, TW1, b0, FL + 0.95, "b");
-    rect(rend, EX - 0.25, TW0 - 0.05, TWX + 0.06, TW1 + 0.05, FL + 0.95, FL + 1.1, "b");
-    rect(blue, EX - 0.22, TW0 - 0.02, TWX + 0.03, TW1 + 0.02, b0, b0 + 0.75, "b");
-    colRect(EX - 0.2, TW0, TWX, TW1, -1, FL + 1.1);
-    const dzc = (TW0 + TW1) / 2;
-    quad(gl, [TWX + 0.04, b0, dzc + 0.75], [TWX + 0.04, b0, dzc - 0.75], [TWX + 0.04, b0 + 2.3, dzc - 0.75], [TWX + 0.04, b0 + 2.3, dzc + 0.75], "fit");
-    rect(dk, TWX + 0.005, dzc - 0.72, TWX + 0.03, dzc + 0.72, b0, b0 + 2.28);
-    for (const dz of [-0.78, 0, 0.78]) rect(rb0(), TWX, dzc + dz - 0.04, TWX + 0.07, dzc + dz + 0.04, b0, b0 + 2.32);
-    for (let k = 0; k <= 8; k++) {
-      // luk iznad vrata
-      const a1 = Math.PI * (k / 8), r = 0.78;
-      rect(rb0(), TWX, dzc + Math.cos(a1) * r - 0.06, TWX + 0.07, dzc + Math.cos(a1) * r + 0.06, b0 + 2.32 + Math.sin(a1) * 0.45, b0 + 2.4 + Math.sin(a1) * 0.45);
+    railLine(ST_XB, b0, ST_Z1 - 0.03, ST_XM, mid, ST_Z1 - 0.03); // vanjska ograda prvog kraka
+    railLine(ST_XM, mid, ST_Z1 - 0.03, EX - 0.03, mid, ST_Z1 - 0.03); // podest
+    railLine(EX - 0.03, mid, ST_Z1 - 0.03, EX - 0.03, mid, ST_Z0); // podest, istočna strana
+    railLine(ST_XM, mid, ST_ZM, ST_XT, FL, ST_ZM); // između krakova
+    railLine(ST_XT, FL, ST_ZM, ST_XL, FL, ST_ZM); // vrh
+    railLine(ST_XL + 0.03, FL, ST_ZM, ST_XL + 0.03, FL, ST_Z0);
+    // sudari: ispod drugog kraka i podesta se ne prolazi, ograde samo za onoga tko je gore
+    colRect(ST_XL - 0.1, ST_Z0, ST_XM, ST_ZM, -1, 1.9);
+    colRect(ST_XM, ST_Z0, EX, ST_Z1, -1, 1.9);
+    colRect(ST_XL, ST_ZM - 0.06, ST_XM, ST_ZM + 0.06, 0.4, FL + 1.1);
+    colRect(ST_XB + 2.0, ST_Z1 - 0.1, EX, ST_Z1 + 0.06, mid - 0.3, mid + 1.1);
+    colRect(ST_XB + 0.6, ST_Z1 - 0.06, EX, ST_Z1 + 0.06, -1, b0 + 0.3); // na prvi krak se ne penje sa strane
+    colRect(EX - 0.1, ST_Z0, EX + 0.06, ST_Z1, mid - 0.3, mid + 1.1);
+    colRect(ST_XL - 0.08, ST_Z0, ST_XL + 0.08, ST_ZM, FL - 0.3, FL + 1.1);
+    // toranj od bež cigle na uglu (vani, uz istočni zabat), staklena vrata s lukom
+    {
+      const tb = S.twBase, fac = bucket(m.facade, 1.2), dzc = (TW0 + TW1) / 2;
+      rect(fac, EX - 0.2, TW0, TWX, TW1, tb - 1, FL + 0.95, "b");
+      rect(rend, EX - 0.25, TW0 - 0.05, TWX + 0.06, TW1 + 0.05, FL + 0.95, FL + 1.1, "b");
+      rect(bucket(m.blue, 3), EX - 0.22, TW0 - 0.02, TWX + 0.03, TW1 + 0.02, tb - 0.5, tb + 0.75, "b");
+      colRect(EX - 0.2, TW0, TWX, TW1, -2, FL + 1.1);
+      quad(bucket(m.glass, 1), [TWX + 0.04, tb, dzc + 0.75], [TWX + 0.04, tb, dzc - 0.75], [TWX + 0.04, tb + 2.3, dzc - 0.75], [TWX + 0.04, tb + 2.3, dzc + 0.75], "fit");
+      rect(dk, TWX + 0.005, dzc - 0.72, TWX + 0.03, dzc + 0.72, tb, tb + 2.28);
+      for (const dz of [-0.78, 0, 0.78]) rect(rb, TWX, dzc + dz - 0.04, TWX + 0.07, dzc + dz + 0.04, tb, tb + 2.32);
+      for (let k = 0; k <= 8; k++) {
+        const a1 = Math.PI * (k / 8), r = 0.78;
+        rect(rb, TWX, dzc + Math.cos(a1) * r - 0.06, TWX + 0.07, dzc + Math.cos(a1) * r + 0.06, tb + 2.32 + Math.sin(a1) * 0.45, tb + 2.4 + Math.sin(a1) * 0.45);
+      }
     }
-    // čelične stepenice: gazišta, nosači, podesti
-    const stepsOf = (xa, xb, za, zb, ya, yb) => {
-      const n = Math.max(4, Math.round(Math.abs(yb - ya) / 0.18));
-      for (let k = 0; k < n; k++) {
-        const t0 = k / n, t1 = (k + 1) / n;
-        const y1 = ya + (yb - ya) * t1;
-        rect(st, xa, za + (zb - za) * t0, xb, za + (zb - za) * t1, y1 - 0.05, y1, "b");
-      }
-      for (const xs of [xa + 0.03, xb - 0.03]) {
-        quad(rb0(), [xs, ya - 0.25, za], [xs, yb - 0.25, zb], [xs, yb, zb], [xs, ya, za]);
-        quad(rb0(), [xs, yb - 0.25, zb], [xs, ya - 0.25, za], [xs, ya, za], [xs, yb, zb]);
-      }
-    };
-    stepsOf(SXM, SX1, F1B, LAND0, b0 + 0.02, mid); // prvi krak: od tla prema jugu
-    stepsOf(SX0, SXM, LAND0, F2T, mid, FL); // drugi krak: s podesta natrag na sjever
-    rect(st, SX0, LAND0, SX1, TW0, mid - 0.12, mid, "b"); // podest kod tornja
-    rect(st, EX - 0.3, TOP1, SXM, F2T, FL - 0.12, FL, "b"); // gornji podest
-    for (const [px, pz, y1] of [[SX1 - 0.05, LAND0 + 0.05, mid], [SX1 - 0.05, TW0 - 0.05, mid], [SXM, LAND0 + 0.05, mid], [SXM, TOP1 + 0.05, FL], [SXM, F2T, FL]]) post(rb0(), px, pz, 0.05, b0, y1);
-    // ograde (plave cijevi)
-    railLine(SX1 - 0.03, b0 + 0.02, F1B + 1.2, SX1 - 0.03, mid, LAND0);
-    railLine(SX1 - 0.03, mid, LAND0, SX1 - 0.03, mid, TW0 - 0.03);
-    railLine(SXM, mid, LAND0, SXM, FL, F2T);
-    railLine(SXM, FL, F2T, SXM, FL, TOP1 + 0.03);
-    railLine(TWX, mid, TW0 - 0.03, SX1, mid, TW0 - 0.03);
-    // sudari ograda: samo za onoga tko je gore (ne smetaju na tlu)
-    colRect(SXM - 0.06, TOP1, SXM + 0.06, LAND0 - 0.1, -1, FL + 1.1); // između krakova
-    colRect(SX1, F1B + 1.4, SX1 + 0.1, TW0, mid - 0.3, FL + 1.1);
-    colRect(TWX, TW0 - 0.08, SX1 + 0.1, TW0 + 0.05, mid - 0.3, mid + 1.1);
-    // zid s muralom (dvorac, MASTERS) na kraju gornjeg podesta i nadstrešnica
-    rect(blue, EX, TOP1 - 0.25, SXM + 0.1, TOP1, FL - 0.12, EY2, "b");
-    colRect(EX, TOP1 - 0.25, SXM + 0.1, TOP1, -1, EY2);
-    quad(bucket(m.castle, 1), [EX + 0.05, FL + 0.05, TOP1 + 0.015], [SXM + 0.05, FL + 0.05, TOP1 + 0.015], [SXM + 0.05, FL + 2.5, TOP1 + 0.015], [EX + 0.05, FL + 2.5, TOP1 + 0.015], "fit");
-    rect(roof, EX, TOP1 - 0.3, SXM + 0.35, F2T + 0.6, FL + 2.75, FL + 2.85);
-    quad(under, [EX, FL + 2.74, TOP1 - 0.3], [SXM + 0.35, FL + 2.74, TOP1 - 0.3], [SXM + 0.35, FL + 2.74, F2T + 0.6], [EX, FL + 2.74, F2T + 0.6]);
-    post(blk, SXM + 0.25, F2T + 0.5, 0.05, FL, FL + 2.75);
-    // vrata u bar: tamni okvir
-    rect(blk, EX - 0.02, DZ0 - 0.06, EX + 0.06, DZ0, FL, FL + 2.42);
-    rect(blk, EX - 0.02, DZ1, EX + 0.06, DZ1 + 0.06, FL, FL + 2.42);
-    rect(blk, EX - 0.02, DZ0 - 0.06, EX + 0.06, DZ1 + 0.06, FL + 2.36, FL + 2.44);
-    // neonski natpis iznad staklenih vrata tornja
+    // neonski natpis na tornju
     const sign = new Ct(new Ke(2.2, 0.55), new Kt({ map: neonTex(), emissiveMap: neonTex(), emissive: 0xffffff, emissiveIntensity: 0.9, transparent: true }));
-    sign.position.set(TWX + 0.06, b0 + 3.05, dzc);
+    sign.position.set(TWX + 0.06, S.twBase + 3.05, (TW0 + TW1) / 2); // iznad staklenih vrata tornja
     sign.rotation.y = Math.PI / 2;
     g.add(sign);
 
@@ -17605,7 +17522,6 @@ var G7MA = (function () {
       c.fillText("E · pusti svoju", w * 0.66, h * 0.36);
       c.fillText("pjesmu (YouTube)", w * 0.66, h * 0.68);
     }, { repeat: false });
-    unmirror(t);
     const m = new Ct(new Ke(1.9, 0.6), new Oi({ map: t, transparent: true, blending: 2, depthWrite: false }));
     m.position.set(DJ.x, FL + 2.25, ZBK + 0.08);
     g.add(m);
@@ -17649,9 +17565,11 @@ var G7MA = (function () {
       S.gapBase = Math.max(-1.5, Math.min(1.5, world.groundAt(x, zz) - S.y0));
     }
     {
-      // tlo ispod vanjskih stepenica (dno prvog kraka)
-      const [x, zz] = toWorld(SX1, F1B - 0.5);
-      S.stBase = Math.max(-1.5, Math.min(1.5, world.groundAt(x, zz) - S.y0));
+      // dno stepenica je na rampi prolaza (ista formula kao u levelAt)
+      const t = Math.min(1, Math.max(0, (ST_XB - CW) / (EX + 3 - CW)));
+      S.stBase = 0.02 + (S.gapBase - 0.02) * t;
+      const [x, zz] = toWorld(EX + 0.8, (TW0 + TW1) / 2);
+      S.twBase = Math.max(-1.5, Math.min(1.5, world.groundAt(x, zz) - S.y0));
     }
     const g = buildModel(parent);
     try {
@@ -17662,9 +17580,6 @@ var G7MA = (function () {
     }
     g.position.set(PLACE.x, S.y0, PLACE.z);
     g.rotation.y = PLACE.rot;
-    g.scale.z = MIRROR;
-    // natpisi se u zrcaljenom modelu ne smiju čitati naopako
-    for (const k of ["mural", "banner", "neon", "screen", "castle", "bottles"]) unmirror(T[k]);
     g.updateMatrixWorld(true);
     S.group = g;
     S.built = true;
@@ -17756,7 +17671,7 @@ var G7MA = (function () {
       d.col.on = d.open < 0.6;
     }
     const inBar = lx > BX0 && lx < BX1 && lz > ZBK && lz < ZG && ly > FL - 0.8 && ly < FL + BAR_H;
-    const onTerr = lx > BX0 && lx < BX1 && lz >= ZG && lz < ZN + 0.2 && ly > FL - 0.8 && ly < FL + BAR_H;
+    const onTerr = lx > ST_XL - 0.5 && lx < BX1 && lz >= ZG && lz < ZN + 0.2 && ly > FL - 0.8 && ly < FL + BAR_H;
     if (inBar !== S.inBar) {
       S.inBar = inBar;
       setMusic(inBar);
@@ -17815,7 +17730,7 @@ var G7MA = (function () {
   // za konzolu i testove: G7MA.spot("bar") itd.
   const info = () => ({ place: PLACE, y0: S.y0, hidden: S.hidden, cleaned: S.cleaned, inBar: S.inBar, onTerr: S.onTerr, nearDJ: !!S.nearDJ, atBar: !!S.atBar, people: PEOPLE.length, colliders: S.col.length, built: S.built });
   function spot(name) {
-    const L = { ulaz: [EX + 6, ZN + GAP / 2, S.gapBase], stepenice: [SX1 + 1.5, F1B - 1.0, S.stBase], ugao: [SX1 + 3, ZN + 1, S.gapBase], terasa: [-6, ZN - 1.0, FL], bar: [0, ZG - 3, FL], teren: [0, 6, 0.02] }[name];
+    const L = { ulaz: [EX + 6, ZN + GAP / 2, S.gapBase], stepenice: [ST_XB - 1.2, ST_Z1 - 0.5, S.stBase], terasa: [-6, ZN - 1.0, FL], bar: [0, ZG - 3, FL], teren: [0, 6, 0.02] }[name];
     if (!L) return null;
     const [x, zz] = toWorld(L[0], L[1]);
     return { x, z: zz, y: S.y0 + L[2] };
@@ -18707,7 +18622,7 @@ var G7PL = (function () {
     const P = (typeof gn !== "undefined" && gn.places) || (window.ZG_DATA && ZG_DATA.places) || {};
     try {
       if (typeof G7MA !== "undefined" && G7MA.toWorld) {
-        const [x, zz] = G7MA.toWorld(26, 12);
+        const [x, zz] = G7MA.toWorld(26, -12);
         spawnPlug(parent, "Ravnice · Masters", x, zz, 0x1d2a1d);
       }
       if (P["Kvatrić"]) spawnPlug(parent, "Kvatrić", P["Kvatrić"][0] + 25, P["Kvatrić"][1] - 18, 0x2a2a2e);
@@ -19241,9 +19156,12 @@ function buildUI(){
     // Click requires pointer unlock — listen on mmc itself with pointer-events:auto
     mmc.style.pointerEvents='auto';
     mmc.style.cursor='crosshair';
+    // klik na minimapu otvara istu kartu kao tipka M (prava karta igre)
     mmc.addEventListener('click',function(e){
-      openFullMap();
       e.stopPropagation();e.preventDefault();
+      if(fullMapOpen)closeFullMap();
+      window.dispatchEvent(new KeyboardEvent('keydown',{key:'m',code:'KeyM'}));
+      window.dispatchEvent(new KeyboardEvent('keyup',{key:'m',code:'KeyM'}));
     },true);
   }
 
@@ -19281,7 +19199,7 @@ function buildUI(){
 
   // ── Minimap hint (shows once) ──
   var mmHint=mk('div','position:absolute;right:12px;top:14px;width:170px;text-align:center;font-size:10px;color:rgba(255,255,200,.75);pointer-events:none;z-index:6;display:none;text-shadow:0 1px 3px #000');
-  mmHint.textContent='Klikni minimapu za destinaciju (Esc odblokira miš)';
+  mmHint.textContent='Klikni minimapu za kartu (Esc odblokira miš)';
   mmHint.id='mm-hint';
   if(hud)hud.appendChild(mmHint);
   setTimeout(function(){mmHint.style.display='block';setTimeout(function(){mmHint.style.display='none';},4000);},2000);
