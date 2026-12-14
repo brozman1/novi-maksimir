@@ -19054,6 +19054,12 @@ function loadPlaylist(){
   });
 }
 setInterval(loadPlaylist,4000);
+// glazba ne svira u pozadini: kad kartica igre nije ispred, pauza; nastavi kad se vratiš (ako si još u baru)
+var _mmHid=false;
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){if(_mmOn){_mmHid=true;pauseM();stopAmbient();}}
+  else if(_mmHid){_mmHid=false;if(_mmOn){try{if(ytPlayer&&ytPlayer.getPlayerState&&ytPlayer.getPlayerState()===2)ytPlayer.playVideo();else playM();}catch(e){playM();}}}
+});
 function startYT(){
   if(typeof YT!=='undefined'&&YT.Player){window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady();}
   var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
